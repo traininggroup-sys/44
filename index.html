@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ar">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>اختبار إلكتروني</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        direction: rtl;
+        font-weight: 900;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      #login-container {
+        max-width: 400px;
+        margin: 100px auto;
+        padding: 30px;
+        background-color: #ffffff;
+        border: 2px solid #007bff;
+        border-radius: 15px;
+        box-shadow: 0 5px 25px rgba(0, 123, 255, 0.2);
+        text-align: center;
+        transition: all 0.3s ease-in-out;
+      }
+
+      #login-container label {
+        display: block;
+        font-size: 18px;
+        color: #333;
+        margin-bottom: 8px;
+        text-align: right;
+      }
+
+      #login-container input {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 20px;
+        font-size: 16px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        box-sizing: border-box;
+      }
+
+      #login-container button {
+        width: 100%;
+        background-color: #007bff;
+        color: white;
+        padding: 12px 0;
+        font-size: 18px;
+        font-weight: bold;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+      }
+
+      #login-container button:hover {
+        background-color: #0056b3;
+      }
+
+      #result {
+        margin-top: 20px;
+        text-align: right;
+      }
+
+      #timer {
+        font-size: 20px;
+        color: red;
+        font-weight: bold;
+      }
+
+      h2 {
+        font-size: 22px;
+        font-weight: 900;
+        color: #000000;
+      }
+
+      label {
+        font-size: 18px;
+        font-weight: 900;
+        color: #333333;
+      }
+
+      #next-button {
+        position: absolute;
+        left: 20px;
+        bottom: 20px;
+        padding: 10px 20px;
+        font-weight: 900;
+      }
+
+      .correct-answer {
+        color: green;
+        font-weight: 900;
+      }
+
+      .wrong-answer {
+        color: red;
+        font-weight: 900;
+      }
+
+      ul {
+        list-style-type: none;
+        padding: 0;
+      }
+
+      ul li {
+        margin-bottom: 15px;
+        background-color: #f0f4f8;
+        padding: 10px;
+        border-radius: 6px;
+        font-weight: 900;
+        color: #000;
+        font-size: 18px;
+      }
+
+      #result h2,
+      #result h3,
+      #result p {
+        font-weight: 900;
+        color: #000;
+        font-size: 18px;
+        text-align: right;
+      }
+
+      #retry-button {
+        padding: 10px 20px;
+        font-weight: bold;
+        background-color: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>التدريب علي اختبارات الجهاز المركزى</h2>
+
+    <div id="login-container">
+      <label for="password">🔒 أدخل كلمة المرور:</label>
+      <input id="password" type="password" placeholder="مثال: 12345678" />
+      <label for="duration">⏳ حدد مدة الاختبار (بالدقائق):</label>
+      <input id="duration" type="number" value="5" min="1" />
+      <button onclick="checkPassword()">🚀 دخول</button>
+    </div>
+
+    <div class="hidden" id="quiz">
+      <div id="timer">5:00</div>
+      <div id="question-info">السؤال 1 من 20</div>
+      <form id="quizForm">
+        <div id="question-container"></div>
+        <button id="next-button" onclick="nextQuestion(event)" type="button">
+          التالي
+        </button>
+      </form>
+    </div>
+
+    <div class="hidden" id="result"></div>
+
+    <script>
+      const questions = [
+        {
+          question: "في Excel، لإنشاء قائمة منسدلة يتم اختيار:",
+          options: [
+            "الارتباط التشعبي",
+            "تبويب البيانات → التحقق من صحة البيانات → قائمة → إدخال القيم أو تحديد مصدر البيانات",
+            "القوائم فقط",
+            "تنسيق الخلايا",
+          ],
+          answer:
+            "تبويب البيانات → التحقق من صحة البيانات → قائمة → إدخال القيم أو تحديد مصدر البيانات",
+          explanation:
+            "لإنشاء قائمة منسدلة في Excel، نستخدم خاصية التحقق من صحة البيانات لتحديد القيم المسموح بها.",
+        },
+        {
+          question: "لعمل مخطط هيكلي في Excel أو Word نختار:",
+          options: [
+            "إدراج → جدول",
+            "إدراج → SmartArt → Hierarchy → إدخال النصوص داخل الصناديق",
+            "عرض → مخطط",
+            "تصميم → أشكال يمكن التنقّل بين شرائح برنامج",
+          ],
+          answer: "إدراج → SmartArt → Hierarchy → إدخال النصوص داخل الصناديق",
+          explanation:
+            "SmartArt يوفر أدوات لإنشاء مخططات هيكلية في Excel وWord.",
+        },
+        {
+          question:
+            "يمكن التنقّل بين شرائح برنامج PowerPoint باستخدام زر Shift:",
+          options: ["صح", "خطأ"],
+          answer: "خطأ",
+          explanation:
+            "زر Shift لا يُستخدم للتنقل بين الشرائح، بل يُستخدم مع أزرار أخرى لأداء وظائف مختلفة.",
+        },
+        {
+          question: "عشان تبدأ من أول سطر في برنامج Word، تدوس على:",
+          options: ["Ctrl + End", "Shift + Home", "Ctrl + Home", "Alt + Home"],
+          answer: "Ctrl + Home",
+          explanation: "Ctrl + Home ينقلك إلى بداية المستند في Word.",
+        },
+        {
+          question: "أيٌّ مما يلي يحتوي على عنصر واحد فقط في قاعدة البيانات؟",
+          options: ["الجدول", "السجل", "قاعدة البيانات", "الحقل"],
+          answer: "الحقل",
+          explanation:
+            "الحقل هو العنصر الأساسي الذي يحتوي على قيمة واحدة في قاعدة البيانات.",
+        },
+        {
+          question: "أيٌّ مما يلي يُعد أهم وحدة في جهاز الحاسب؟",
+          options: [
+            "الشاشة",
+            "وحدة المعالجة المركزية (CPU)",
+            "الفأرة",
+            "لوحة المفاتيح",
+          ],
+          answer: "وحدة المعالجة المركزية (CPU)",
+          explanation:
+            "CPU هي أهم وحدة لأنها تقوم بمعالجة البيانات والتحكم في باقي المكونات.",
+        },
+        {
+          question: "يقوم الحاسوب بالعديد من العمليات ما عدا:",
+          options: ["الإدخال", "التخزين", "المعالجة", "الفهم"],
+          answer: "الفهم",
+          explanation:
+            "الحاسوب لا يفهم المعلومات كما يفعل البشر، بل يقوم بالإدخال والمعالجة والتخزين.",
+        },
+        {
+          question: "لكي تبدأ العمل على شيت Excel، يجب أولًا:",
+          options: [
+            "تفعيل (تنشيط) ورقة العمل",
+            "إغلاق برنامج Word",
+            "توصيل الطابعة",
+            "حفظ الملف",
+          ],
+          answer: "تفعيل (تنشيط) ورقة العمل",
+          explanation: "يجب تنشيط ورقة العمل قبل إدخال البيانات عليها.",
+        },
+        {
+          question: "أي أمر يُستخدم لترتيب الخلايا حسب ترتيب معيّن في Excel؟",
+          options: ["Filtering", "Deleting", "Sorting الفرز", "Copying"],
+          answer: "Sorting الفرز",
+          explanation:
+            "أمر Sort يُستخدم لترتيب الخلايا أبجديًا أو رقميًا في Excel.",
+        },
+        {
+          question: "أيٌّ مما يلي يُعد برنامج نظام تشغيل؟",
+          options: [
+            "برنامج التشغيل (Driver)",
+            "برنامج التصفح (Browser)",
+            "برنامج البرمجة",
+            "لا توجد إجابة صحيحة",
+          ],
+          answer: "لا توجد إجابة صحيحة",
+          explanation:
+            "نظام التشغيل هو برنامج مستقل مثل Windows أو Linux، وليس أي من الخيارات المذكورة.",
+        },
+        {
+          question: "أي برنامج يُستخدم لإعداد الميزانية الحسابية؟",
+          options: [
+            "العروض التقديمية",
+            "الجداول الإلكترونية",
+            "برامج الرسم",
+            "برامج التصفح",
+          ],
+          answer: "الجداول الإلكترونية",
+          explanation: "البرامج مثل Excel تُستخدم لإعداد الميزانيات الحسابية.",
+        },
+        {
+          question: "أيٌّ مما يلي ليس امتدادًا لصورة؟",
+          options: ["PNG", "JPG", "WMV", "bmb"],
+          answer: "WMV",
+          explanation: "WMV هو امتداد ملف فيديو وليس صورة.",
+        },
+        {
+          question: "أيٌّ مما يلي ليس متصفح إنترنت؟",
+          options: [
+            "Firefox",
+            "Google Chrome",
+            "Internet Explorer",
+            "Notepad++",
+          ],
+          answer: "Notepad++",
+          explanation: "Notepad++ هو محرر نصوص وليس متصفح إنترنت.",
+        },
+        {
+          question: "هل يمكن تعديل برنامج الماكرو برمجيًا بعد تسجيله؟",
+          options: ["صح", "خطأ"],
+          answer: "صح",
+          explanation:
+            "يمكن تعديل أكواد الماكرو بعد تسجيلها باستخدام محرر VBA.",
+        },
+        {
+          question: "في الحاسب، بعد إدخال البيانات يتم ___؟",
+          options: [
+            "المعالجة ثم تظهر النتائج على الشاشة",
+            "حفظ البيانات على القرص الصلب",
+            "إيقاف وحدة المعالجة المركزية",
+            "حذف البيانات نهائيًا",
+          ],
+          answer: "المعالجة ثم تظهر النتائج على الشاشة",
+          explanation:
+            "الخطوة التالية لإدخال البيانات هي المعالجة للحصول على النتائج.",
+        },
+        {
+          question: "يُسهِّل إدخال النصوص المتكررة في الخلايا:",
+          options: [
+            "الاحتواء التلقائي",
+            "التعبئة التلقائية",
+            "وضع التحرير",
+            "الإكمال التلقائي ",
+          ],
+          answer: "الإكمال التلقائي ",
+          explanation:
+            "خاصية الإكمال التلقائي (AutoComplete) تساعد على إدخال النصوص المتكررة بسرعة في Excel عن طريق إكمال ما يبدأ المستخدم بكتابته.",
+        },
+        {
+          question:
+            "يتم تصحيح الأخطاء الإملائية تلقائيًا في برنامج Writer بسبب أي من الخصائص التالية؟",
+          options: [
+            "النص التلقائي",
+            "التصحيح التلقائي",
+            "الإكمال التلقائي",
+            "جميع ما سبقي",
+          ],
+          answer: "التصحيح التلقائي",
+          explanation:
+            "خاصية التصحيح التلقائي تقوم بتصحيح الأخطاء الإملائية فور إدخالها.",
+        },
+        {
+          question: "الشيء الذي تكون تعليماته سهلة ومباشرة يُوصف بأنه:",
+          options: ["سهل التعامل", "صعب الاستخدام", "غير آمن"],
+          answer: "سهل التعامل",
+          explanation:
+            "البرامج سهلة الاستخدام تحتوي على تعليمات واضحة ومباشرة.",
+        },
+        {
+          question:
+            "ما المصطلح الذي يُطلق على البرامج أو الواجهات التي يسهل التعامل معها؟",
+          options: [
+            "قليل الاستخدام",
+            "ملف سريع",
+            "سهل الاستخدام (User Friendly)",
+            "قائمة بسيطة",
+          ],
+          answer: "سهل الاستخدام (User Friendly)",
+          explanation: "المصطلح User Friendly يُطلق على البرامج سهلة التعامل.",
+        },
+        {
+          question: "ما الغرض من خيار Cascade Delete في قاعدة بيانات Access؟",
+          options: [
+            "يُستخدم لحذف جميع السجلات في كل جداول قاعدة البيانات",
+            "يكرر عملية الحذف الأخيرة على جميع سجلات الجدول الحالي",
+            "يضمن حذف جميع السجلات المرتبطة تلقائيًا عند حذف السجل من الجدول الرئيسي",
+            "يُستخدم لحذف جميع السجلات في الجداول المرتبطة بقاعدة البيانات",
+          ],
+          answer:
+            "يضمن حذف جميع السجلات المرتبطة تلقائيًا عند حذف السجل من الجدول الرئيسي",
+          explanation:
+            "خيار Cascade Delete يربط الجداول بحيث يتم حذف السجلات المرتبطة تلقائيًا عند حذف سجل من الجدول الرئيسي.",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let timer;
+      let timeLeft;
+      let userAnswers = [];
+
+      function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+      }
+
+      function shuffleQuestions() {
+        shuffle(questions);
+        questions.forEach((q) => shuffle(q.options));
+      }
+
+      function checkPassword() {
+        const passwordInput = document.getElementById("password").value;
+        const durationInput =
+          parseInt(document.getElementById("duration").value) || 10;
+        timeLeft = durationInput * 60;
+
+        if (passwordInput === "8693") {
+          shuffleQuestions();
+          document.getElementById("login-container").classList.add("hidden");
+          document.getElementById("quiz").classList.remove("hidden");
+          document.getElementById("result").classList.add("hidden");
+          currentQuestion = 0;
+          score = 0;
+          userAnswers = [];
+          loadQuestion();
+          startTimer();
+        } else {
+          alert("🚫 المحاولة غير صحيحة! تأكد من كتابة كلمة السر بشكل دقيق.");
+        }
+      }
+
+      function loadQuestion() {
+        const questionContainer = document.getElementById("question-container");
+        questionContainer.innerHTML = `
+      <h2>${questions[currentQuestion].question}</h2>
+      ${questions[currentQuestion].options
+        .map(
+          (option) => `
+        <label>
+          <input type="radio" name="option" value="${option}" />
+          ${
+            option === questions[currentQuestion].answer
+              ? `<span class="correct">${option}</span>`
+              : option
+          }
+        </label><br>
+      `
+        )
+        .join("")}
+    `;
+        document.getElementById("question-info").textContent = `السؤال ${
+          currentQuestion + 1
+        } من ${questions.length}`;
+      }
+
+      function nextQuestion(event) {
+        event.preventDefault();
+        const selected = document.querySelector('input[name="option"]:checked');
+        if (!selected) return alert("اختر إجابة.");
+        userAnswers[currentQuestion] = selected.value;
+        if (selected.value === questions[currentQuestion].answer) score++;
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+          loadQuestion();
+        } else {
+          clearInterval(timer);
+          showResults();
+        }
+      }
+
+      function showResults(timeUp = false) {
+        document.getElementById("quiz").classList.add("hidden");
+        const resultDiv = document.getElementById("result");
+        resultDiv.classList.remove("hidden");
+
+        const percent = ((score / questions.length) * 100).toFixed(1);
+
+        let feedback = "";
+        if (percent == 100) {
+          feedback = "أنت بطل! برافو عليك 👏";
+        } else if (percent >= 80) {
+          feedback = "ممتاز! واضح إنك مذاكر كويس 💪";
+        } else if (percent >= 60) {
+          feedback = "كويس، بس محتاج تراجع شوية 🙂";
+        } else if (percent >= 40) {
+          feedback = "راجع الدروس تاني وحاول تركز أكتر 📚";
+        } else {
+          feedback = "ابدأ من الأول وراجع كويس، شد حيلك! 💡";
+        }
+
+        let warningMsg = "";
+        if (timeUp && currentQuestion < questions.length) {
+          warningMsg = `
+        <p style="color: red;">⏰ انتهى الوقت قبل إكمال جميع الأسئلة.</p>
+        <p>في المرة الجاية حاول تحل الأسئلة بشكل أسرع علشان تلحق تكمل 💡</p>
+      `;
+        }
+
+        let review = "<h3>مراجعة الإجابات:</h3><ul>";
+        questions.forEach((q, i) => {
+          const ua = userAnswers[i] || "لم يُجب";
+          const correct = q.answer;
+          const isCorrect = ua === correct;
+          review += `
+        <li>
+          <strong>السؤال ${i + 1}:</strong> ${q.question}<br>
+          إجابتك: <span class="${
+            isCorrect ? "correct-answer" : "wrong-answer"
+          }">${ua}</span><br>
+          الإجابة الصحيحة: <span class="correct-answer">${correct}</span><br>
+          <strong>التفسير:</strong> ${q.explanation || "لا يوجد تفسير."}
+        </li>
+      `;
+        });
+        review += "</ul>";
+
+        resultDiv.innerHTML = `
+      ${warningMsg}
+      <h2>نتيجة الاختبار</h2>
+      <p>${score} من ${questions.length} | النسبة: ${percent}%</p>
+      <p>${feedback}</p>
+      ${review}
+      <button id="retry-button" onclick="location.reload()">إعادة المحاولة</button>
+    `;
+      }
+
+      function startTimer() {
+        timer = setInterval(() => {
+          timeLeft--;
+          const minutes = Math.floor(timeLeft / 60);
+          const seconds = timeLeft % 60;
+          document.getElementById("timer").textContent = `${minutes}:${
+            seconds < 10 ? "0" : ""
+          }${seconds}`;
+          if (timeLeft <= 0) {
+            clearInterval(timer);
+            alert("انتهى الوقت!");
+            showResults(true);
+          }
+        }, 1000);
+      }
+
+      document
+        .getElementById("quizForm")
+        .addEventListener("keypress", function (event) {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            nextQuestion(event);
+          }
+        });
+    </script>
+  </body>
+</html>
